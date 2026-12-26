@@ -71,21 +71,19 @@ const NOISE_PATTERNS = [
   "a",
   "an",
 ].map(word);
-const STORAGE_UNIT_RE = word("(\\d+)\\s*(gb|g|tb)");
 export function normalizeSearchWord(query: string): string {
   const text = query.trim();
   if (!text) throw new Error("query must not be blank");
   let normalized = text
     .toLowerCase()
-    .replace(/[?!.:,/()[\]{}]+/g, " ")
-    .replace(STORAGE_UNIT_RE, "$1");
+    .replace(/[?!.:,/()[\]{}]+/g, " ");
   for (const [pattern, replacement] of PHRASE_REPLACEMENTS)
     normalized = normalized.replace(pattern, replacement);
   for (const pattern of NOISE_PATTERNS)
     normalized = normalized.replace(pattern, " ");
-  normalized = normalized.replace(/[^0-9a-zA-Z가-힣]+/g, "");
+  normalized = normalized.replace(/[^0-9a-zA-Z가-힣]+/g, " ").trim();
   if (normalized) return normalized;
-  const fallback = text.replace(/[^0-9a-zA-Z가-힣]+/g, "");
+  const fallback = text.replace(/[^0-9a-zA-Z가-힣]+/g, " ").trim();
   if (!fallback) throw new Error("query did not contain a usable search term");
   return fallback;
 }
@@ -298,8 +296,16 @@ export interface SearchInput {
 }
 const SearchInputSchema = z
   .object({
-    query: z.string().optional(),
-    search_word: z.string().optional(),
+    query: z
+      .string()
+      .optional()
+      .describe(
+        "Natural-language search, such as `used iPhone 15 Pro 256GB`. Common English product names are translated to Korean, and filler words and punctuation are dropped.",
+      ),
+    search_word: z
+      .string()
+      .optional()
+      .describe("Exact search text, sent to Joongna unchanged. Overrides query."),
     min_price_krw: z.number().int().nonnegative().optional(),
     max_price_krw: z.number().int().nonnegative().optional(),
     statuses: z

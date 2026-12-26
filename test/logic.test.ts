@@ -16,18 +16,25 @@ describe("normalizeSearchWord", () => {
   it("normalizes natural language while preserving explicit terms elsewhere", () => {
     expect(
       normalizeSearchWord("how much does used iPhone 13 mini go these days?"),
-    ).toBe("아이폰13미니");
+    ).toBe("아이폰 13 미니");
     expect(normalizeSearchWord("갤럭시 s24 ultra 256gb")).toBe(
-      "갤럭시s24울트라256",
+      "갤럭시 s24 울트라 256gb",
     );
+  });
+
+  it("keeps word boundaries and storage units", () => {
+    expect(normalizeSearchWord("SN550 2TB")).toBe("sn550 2tb");
+    expect(normalizeSearchWord("18TB HDD SATA")).toBe("18tb hdd sata");
+    expect(normalizeSearchWord("DDR5 32GB")).toBe("ddr5 32gb");
+    expect(normalizeSearchWord("used for the")).toBe("used for the");
   });
 
   it("keeps Hangul and Latin word boundaries intact", () => {
     expect(normalizeSearchWord("맥북pro")).toBe("맥북pro");
     expect(normalizeSearchWord("아이폰a")).toBe("아이폰a");
-    expect(normalizeSearchWord("에어팟pro 2")).toBe("에어팟pro2");
+    expect(normalizeSearchWord("에어팟pro 2")).toBe("에어팟pro 2");
     expect(normalizeSearchWord("iPhone 15 Pro Max 256GB")).toBe(
-      "아이폰15프로맥스256",
+      "아이폰 15 프로맥스 256gb",
     );
   });
 
