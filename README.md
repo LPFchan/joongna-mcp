@@ -33,8 +33,9 @@ timeout, and user-agent variables.
 
 Searches exactly one native Joongna search page. Supply `query`, or supply an
 exact `search_word`; at least one is required. A nonblank `search_word` is sent
-byte-for-byte as supplied and takes precedence over `query`. `query` uses the
-existing Joongna normalizer for compatibility.
+byte-for-byte as supplied and takes precedence over `query`. `query` is
+normalized: common English product names become Korean, filler words and
+punctuation are dropped, and spaces and units such as `2TB` are kept.
 
 Inputs:
 
